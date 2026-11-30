@@ -10,6 +10,8 @@ import EmBreve from '@/pages/EmBreve'
 import Configuracoes from '@/pages/Configuracoes'
 import Trabalho from '@/pages/trabalho/Trabalho'
 import Rotina from '@/pages/trabalho/Rotina'
+import Estudos from '@/pages/estudos/Estudos'
+import Materia from '@/pages/estudos/Materia'
 import Entrar from '@/pages/conta/Entrar'
 import NovaSenha from '@/pages/conta/NovaSenha'
 import SemConfiguracao from '@/pages/conta/SemConfiguracao'
@@ -22,7 +24,8 @@ function Rotas() {
           <Route index element={<Inicio />} />
           <Route path="trabalho" element={<Trabalho />} />
           <Route path="trabalho/rotina" element={<Rotina />} />
-          <Route path="estudos" element={<EmBreve id="estudos" etapa={4} />} />
+          <Route path="estudos" element={<Estudos />} />
+          <Route path="estudos/:id" element={<Materia />} />
           <Route path="financeiro" element={<EmBreve id="financeiro" etapa={4} />} />
           <Route path="estagio" element={<EmBreve id="estagio" etapa={5} />} />
           <Route path="arquivos" element={<EmBreve id="arquivos" etapa={5} voltarPara="/mais" />} />

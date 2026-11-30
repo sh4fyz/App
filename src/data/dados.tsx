@@ -9,7 +9,7 @@ import { toast } from 'sonner'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/auth/AuthProvider'
 import { iso, hoje, somarDias } from '@/lib/datas'
-import { JANELA_DIAS, ORDEM, TABELAS, type NomeTabela, type Tabelas } from './tipos'
+import { COLUNAS, JANELA_DIAS, ORDEM, TABELAS, type NomeTabela, type Tabelas } from './tipos'
 
 type Linhas = { [T in NomeTabela]: Tabelas[T][] }
 type Novo<T extends NomeTabela> = Partial<Omit<Tabelas[T], 'id'>>
@@ -82,7 +82,7 @@ function useDadosInterno() {
     }
     const respostas = await Promise.all(
       TABELAS.map((t) => {
-        let q = supabase!.from(t).select('*')
+        let q = supabase!.from(t).select(COLUNAS[t] ?? '*')
         const janela = JANELA_DIAS[t]
         if (janela) q = q.gte(janela.coluna, iso(somarDias(hoje(), -janela.dias)))
         return q.order(ORDEM[t].coluna, { ascending: ORDEM[t].asc })
@@ -188,6 +188,9 @@ function useDadosInterno() {
       itensRotina: linhas.routine_items,
       checksRotina: linhas.routine_checks,
       conferencias: linhas.payment_checks,
+      revisoes: linhas.review_items,
+      materiais: linhas.materials,
+      notasAvaliacao: linhas.grades,
       faltando,
       carregando,
       online,

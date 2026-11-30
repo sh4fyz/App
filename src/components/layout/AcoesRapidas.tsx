@@ -3,7 +3,8 @@ import { Bell, CalendarClock, CalendarPlus, CheckSquare, Flag, StickyNote, type 
 import { GavetaRapida } from '@/components/comum/GavetaRapida'
 import { FormCompromisso, FormLembrete, FormNota, FormPrazo, FormTarefa } from '@/components/formularios/Formularios'
 import { FormConferencia, FormItemRotina, FormProjeto, NOME_PLATAFORMA } from '@/components/formularios/Trabalho'
-import type { ConferenciaPagamento, Evento, ItemRotina, Lembrete, Nota, Plataforma, Prazo, Projeto, Tarefa } from '@/data/tipos'
+import { FormAvaliacao, FormMateria, FormMaterial, FormRevisao } from '@/components/formularios/Estudos'
+import type { Avaliacao, ItemRevisao, Materia, Material, ConferenciaPagamento, Evento, ItemRotina, Lembrete, Nota, Plataforma, Prazo, Projeto, Tarefa } from '@/data/tipos'
 
 /**
  * Ações rápidas (botão +, "Novo" nos cards e edição de itens).
@@ -12,11 +13,15 @@ import type { ConferenciaPagamento, Evento, ItemRotina, Lembrete, Nota, Platafor
 export type Acao =
   | { tipo: 'tarefa'; item?: Tarefa; area?: string; projetoId?: string }
   | { tipo: 'lembrete'; item?: Lembrete; area?: string }
-  | { tipo: 'nota'; item?: Nota; area?: string }
+  | { tipo: 'nota'; item?: Nota; area?: string; materiaId?: string }
   | { tipo: 'compromisso'; item?: Evento; repete?: boolean }
-  | { tipo: 'prazo'; item?: Prazo }
+  | { tipo: 'prazo'; item?: Prazo; materiaId?: string }
   | { tipo: 'projeto'; item?: Projeto }
   | { tipo: 'rotina'; item?: ItemRotina }
+  | { tipo: 'materia'; item?: Materia }
+  | { tipo: 'revisao'; item?: ItemRevisao; materiaId?: string; provaId?: string }
+  | { tipo: 'avaliacao'; item?: Avaliacao; materiaId: string }
+  | { tipo: 'material'; item?: Material; arquivo?: File; materiaId?: string }
   | { tipo: 'conferencia'; item?: ConferenciaPagamento; plataforma: Plataforma; data: string }
 
 type Tipo = Acao['tipo']
@@ -39,6 +44,10 @@ const titulos: Record<Tipo, [string, string]> = {
   projeto: ['Novo projeto', 'Editar projeto'],
   rotina: ['Novo item da rotina', 'Editar item da rotina'],
   conferencia: ['Conferir pagamento', 'Conferir pagamento'],
+  materia: ['Nova matéria', 'Editar matéria'],
+  revisao: ['Aula pra revisar', 'Editar revisão'],
+  avaliacao: ['Nova avaliação', 'Editar nota'],
+  material: ['Guardar material', 'Editar material'],
 }
 
 const Contexto = createContext<(acao?: Acao | Tipo) => void>(() => {})
@@ -77,17 +86,22 @@ export function AcoesRapidasProvider({ children }: { children: ReactNode }) {
       </div>
     )
   } else {
-    titulo = acao.tipo === 'conferencia' ? `Conferir ${NOME_PLATAFORMA[acao.plataforma]}` : titulos[acao.tipo][acao.item ? 1 : 0]
+    titulo = acao.tipo === 'conferencia' ? `Conferir ${NOME_PLATAFORMA[acao.plataforma]}` : acao.tipo === 'material' && !acao.item && !acao.arquivo ? 'Salvar link' : titulos[acao.tipo][acao.item ? 1 : 0]
     const props = { aoTerminar: fechar, aoVoltar: voltar }
     // a chave recria o formulário a cada abertura, com os valores certos
     const chave = `${acao.tipo}-${acao.item?.id ?? 'novo'}-${String(aberta)}`
     if (acao.tipo === 'tarefa') conteudo = <FormTarefa key={chave} item={acao.item} area={acao.area} projetoId={acao.projetoId} {...props} />
     if (acao.tipo === 'lembrete') conteudo = <FormLembrete key={chave} item={acao.item} area={acao.area} {...props} />
-    if (acao.tipo === 'nota') conteudo = <FormNota key={chave} item={acao.item} area={acao.area} {...props} />
+    if (acao.tipo === 'nota') conteudo = <FormNota key={chave} item={acao.item} area={acao.area} subjectId={acao.materiaId} {...props} />
     if (acao.tipo === 'compromisso') conteudo = <FormCompromisso key={chave} item={acao.item} repete={acao.repete} {...props} />
-    if (acao.tipo === 'prazo') conteudo = <FormPrazo key={chave} item={acao.item} {...props} />
+    if (acao.tipo === 'prazo') conteudo = <FormPrazo key={chave} item={acao.item} materiaId={acao.materiaId} {...props} />
     if (acao.tipo === 'projeto') conteudo = <FormProjeto key={chave} item={acao.item} {...props} />
     if (acao.tipo === 'rotina') conteudo = <FormItemRotina key={chave} item={acao.item} {...props} />
+    if (acao.tipo === 'materia') conteudo = <FormMateria key={chave} item={acao.item} {...props} />
+    if (acao.tipo === 'revisao') conteudo = <FormRevisao key={chave} item={acao.item} materiaId={acao.materiaId} provaId={acao.provaId} {...props} />
+    if (acao.tipo === 'avaliacao') conteudo = <FormAvaliacao key={chave} item={acao.item} materiaId={acao.materiaId} {...props} />
+    if (acao.tipo === 'material')
+      conteudo = <FormMaterial key={`${chave}-${acao.arquivo?.name ?? ''}-${acao.arquivo?.lastModified ?? ''}`} item={acao.item} arquivo={acao.arquivo} materiaId={acao.materiaId} {...props} />
     if (acao.tipo === 'conferencia')
       conteudo = <FormConferencia key={`${chave}-${acao.plataforma}-${acao.data}`} item={acao.item} plataforma={acao.plataforma} data={acao.data} {...props} />
   }
