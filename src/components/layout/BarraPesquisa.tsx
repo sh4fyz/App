@@ -86,8 +86,8 @@ export function BarraPesquisa({ className }: { className?: string }) {
 
   return (
     <div className={cn('relative', className)}>
-      <div className="flex min-h-11 items-center gap-2.5 rounded-xl border bg-card px-3.5 focus-within:border-primary focus-within:ring-[3px] focus-within:ring-ring/20">
-        <Search className="size-[18px] shrink-0 text-muted-foreground" strokeWidth={1.75} aria-hidden />
+      <div className="vidro flex min-h-12 items-center gap-2.5 rounded-2xl px-4 transition-shadow focus-within:ring-[3px] focus-within:ring-ring/25">
+        <Search className="size-[18px] shrink-0 text-zinc-600" strokeWidth={1.75} aria-hidden />
         <input
           ref={ref}
           value={texto}
@@ -107,13 +107,13 @@ export function BarraPesquisa({ className }: { className?: string }) {
           aria-activedescendant={ativo >= 0 ? `${idLista}-${ativo}` : undefined}
           aria-label="Buscar, abrir matéria ou anotar uma ideia"
           placeholder="Buscar, abrir matéria ou anotar uma ideia..."
-          className="h-11 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
+          className="h-11 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-zinc-600 [&::-webkit-search-cancel-button]:hidden"
         />
-        <kbd className="hidden shrink-0 rounded-md border px-1.5 py-0.5 font-sans text-[11px] text-muted-foreground md:inline">Ctrl K</kbd>
+        <kbd className="hidden shrink-0 rounded-md border border-white/80 bg-white/60 px-1.5 py-0.5 font-sans text-[11px] text-muted-foreground md:inline">Ctrl K</kbd>
       </div>
 
       {mostrar && (
-        <div id={idLista} role="listbox" className="absolute inset-x-0 top-full z-40 mt-2 overflow-hidden rounded-2xl border bg-card p-1.5">
+        <div id={idLista} role="listbox" className="vidro absolute inset-x-0 top-full z-40 mt-2 overflow-hidden rounded-2xl bg-white/85 p-1.5">
           {resultados.map((r, i) => {
             const Icone = r.icone
             return (

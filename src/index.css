@@ -81,6 +81,53 @@
   }
 }
 
+/* ---------- Efeito vidro (glassmorphism), só CSS ---------- */
+
+/* Fundo "mesh": manchas suaves de lilás e azul presas na tela.
+   É o que aparece desfocado atrás do vidro; sem isso o vidro some no fundo liso. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(38% 22% at 18% 16%, rgb(139 92 246 / 0.16), transparent 70%),
+    radial-gradient(34% 20% at 82% 12%, rgb(96 165 250 / 0.12), transparent 70%),
+    radial-gradient(40% 18% at 30% 96%, rgb(96 165 250 / 0.14), transparent 70%),
+    radial-gradient(36% 20% at 85% 90%, rgb(139 92 246 / 0.18), transparent 70%);
+}
+
+/* Vidro claro: busca e barra inferior */
+@utility vidro {
+  background-color: rgb(255 255 255 / 0.72);
+  border: 1px solid rgb(255 255 255 / 0.75);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 0 0 1px rgb(24 24 27 / 0.04),
+    0 10px 30px -8px rgb(109 40 217 / 0.18);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+}
+
+/* Vidro roxo: botão + */
+@utility vidro-roxo {
+  background-color: rgb(109 40 217 / 0.86);
+  border: 1px solid rgb(255 255 255 / 0.35);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.45),
+    inset 0 -6px 14px rgb(76 29 149 / 0.35),
+    0 10px 28px -4px rgb(109 40 217 / 0.55);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%);
+}
+
+/* Navegador sem desfoque: volta pro sólido pra manter o contraste */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .vidro { background-color: var(--card); }
+  .vidro-roxo { background-color: var(--primary); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

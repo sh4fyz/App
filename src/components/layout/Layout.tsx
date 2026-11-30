@@ -12,7 +12,7 @@ function BotaoMais() {
       type="button"
       onClick={() => abrir()}
       aria-label="Adicionar tarefa, lembrete ou nota"
-      className="fixed right-4 bottom-[calc(env(safe-area-inset-bottom)+72px)] z-30 grid size-14 place-items-center rounded-2xl bg-primary text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:outline-none md:hidden"
+      className="fixed vidro-roxo right-4 bottom-[calc(env(safe-area-inset-bottom)+90px)] z-30 grid size-14 place-items-center rounded-2xl text-primary-foreground transition-[background-color,transform] hover:bg-primary-hover/90 active:scale-95 focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:outline-none md:hidden"
     >
       <Plus className="size-6" strokeWidth={1.75} aria-hidden />
     </button>

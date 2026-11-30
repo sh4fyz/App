@@ -8,9 +8,9 @@ export function BarraInferior() {
   return (
     <nav
       aria-label="Navegação principal"
-      className="fixed inset-x-0 bottom-0 z-30 border-t bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+10px)] z-30 md:hidden"
     >
-      <ul className="mx-auto grid max-w-lg grid-cols-6">
+      <ul className="vidro mx-auto grid max-w-lg grid-cols-6 rounded-[26px] px-1">
         {itens.map((m) => {
           const Icone = m.icone
           return (
@@ -20,17 +20,19 @@ export function BarraInferior() {
                 end={m.caminho === '/'}
                 className={({ isActive }) =>
                   cn(
-                    'flex min-h-14 flex-col items-center justify-center gap-1 text-[11px] font-medium text-zinc-500 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-ring/40',
+                    'relative flex min-h-16 flex-col items-center justify-center gap-1 rounded-[22px] text-[11px] font-medium text-zinc-600 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-ring/40',
                     isActive && 'text-primary'
                   )
                 }
               >
                 {({ isActive }) => (
                   <>
-                    <span className={cn('grid h-7 w-11 place-items-center rounded-full', isActive && 'bg-lilac-strong')}>
-                      <Icone className="size-5" strokeWidth={1.75} aria-hidden />
-                    </span>
-                    {m.tituloCurto ?? m.titulo}
+                    {/* brilho roxo atrás da aba ativa */}
+                    {isActive && (
+                      <span aria-hidden className="pointer-events-none absolute top-1/2 left-1/2 h-12 w-14 -translate-1/2 rounded-full bg-violet-500/45 blur-lg" />
+                    )}
+                    <Icone className="relative size-5" strokeWidth={1.75} aria-hidden />
+                    <span className="relative">{m.tituloCurto ?? m.titulo}</span>
                   </>
                 )}
               </NavLink>
