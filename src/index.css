@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "@fontsource-variable/inter";
+@import "@fontsource-variable/fraunces/full.css";
 
 /* Tokens do briefing (seção 2), nos nomes de variáveis do shadcn */
 :root {
@@ -35,6 +36,7 @@
 
 @theme inline {
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-titulo: "Fraunces Variable", Georgia, serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -74,6 +76,12 @@
   body {
     @apply bg-background text-foreground font-sans text-sm antialiased;
     font-feature-settings: "cv11", "ss01";
+  }
+  /* Títulos de página e de card em Fraunces, versão suave */
+  h1, h2 {
+    font-family: var(--font-titulo);
+    font-variation-settings: "SOFT" 100, "WONK" 0;
+    letter-spacing: -0.01em;
   }
   button:not(:disabled),
   [role="button"]:not(:disabled) {
