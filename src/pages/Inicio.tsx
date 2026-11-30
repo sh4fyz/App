@@ -13,6 +13,7 @@ import { FaixaSemana } from '@/components/inicio/FaixaSemana'
 import { Topo } from '@/components/layout/Topo'
 import { useAcoesRapidas } from '@/components/layout/AcoesRapidas'
 import { useDados } from '@/data/dados'
+import { nomeDespesa, useFormatarValor, vencendo } from '@/data/financas'
 import { useComputador } from '@/hooks/use-media-query'
 import { agendaDoDia } from '@/data/agenda'
 import { DIAS_CURTOS, dataPorExtenso, deIso, faltam, hoje, iso, saudacao, segundaDaSemana, somarDias } from '@/lib/datas'
@@ -31,6 +32,8 @@ export default function Inicio() {
   const principais = dados.tarefas.filter((t) => t.data === hojeIso)
   const feitas = principais.filter((t) => t.concluida).length
   const lembretes = dados.lembretes.filter((l) => !l.feito)
+  const contas = vencendo(dados.despesas, 3)
+  const r$ = useFormatarValor()
   const ideias = dados.notas.filter((n) => n.tipo === 'ideia').length
   const prazos = dados.prazos.filter((p) => p.data >= hojeIso).slice(0, 3)
   const inicioSemana = iso(segundaDaSemana(hoje()))
@@ -113,8 +116,11 @@ export default function Inicio() {
     </CardHeader>
   )
 
-  const listaLembretes = lembretes.length ? (
+  const listaLembretes = lembretes.length || contas.length ? (
     <div className="grid gap-2 md:grid-cols-2">
+      {contas.map((x) => (
+        <ItemLembrete key={x.id} titulo={`Pagar ${nomeDespesa(x)} (${r$(x.valor)})`} quando={x.vencimento!} aoAbrir={() => abrir({ tipo: 'despesa', item: x })} />
+      ))}
       {lembretes.map((l) => (
         <ItemLembrete key={l.id} titulo={l.titulo} quando={l.quando} aoAbrir={() => abrir({ tipo: 'lembrete', item: l })} />
       ))}
