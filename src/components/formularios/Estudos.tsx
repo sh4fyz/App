@@ -250,7 +250,11 @@ export function FormMaterial({ item, arquivo, aoTerminar, aoVoltar, materiaId }:
       )}
       {sugestao && (
         <p className="-mt-1 text-xs text-muted-foreground">
-          {adivinhou ? 'Já deixei separado pelo nome do arquivo. Confere e troca se precisar.' : 'Não reconheci a matéria pelo nome. Escolhe aí embaixo.'}
+          {materiaId
+            ? 'Vai pra esta matéria. Confere se é aula, trabalho ou livro.'
+            : adivinhou
+              ? 'Já deixei separado pelo nome do arquivo. Confere e troca se precisar.'
+              : 'Não reconheci a matéria pelo nome. Escolhe aí embaixo.'}
         </p>
       )}
       <Campo rotulo="Nome">{(id) => <Input id={id} name="titulo" required autoComplete="off" defaultValue={item?.titulo ?? sugestao?.titulo} placeholder="Ex: Slides da aula 3" />}</Campo>

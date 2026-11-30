@@ -44,8 +44,10 @@ export default function Materia() {
       {voltar}
       <Topo acoes={editar}>
         <div className="flex items-start gap-2">
-          <TituloPagina titulo={m.nome} descricao={`${m.semestre ? `${m.semestre} semestre · ` : ''}média pra passar ${numero(Number(m.media_minima ?? 7))}`} />
-          <span className="hidden md:block">{editar}</span>
+          <div className="min-w-0">
+            <TituloPagina titulo={m.nome} descricao={`${m.semestre ? `${m.semestre} semestre · ` : ''}média pra passar ${numero(Number(m.media_minima ?? 7))}`} />
+          </div>
+          <span className="-mt-2 hidden md:block">{editar}</span>
         </div>
       </Topo>
       {semBanco && <AvisoMigracao />}
