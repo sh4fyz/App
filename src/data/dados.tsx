@@ -140,6 +140,22 @@ function useDadosInterno() {
     [podeEditar]
   )
 
+  /** Cria várias linhas de uma vez (ex.: parcelas, contas fixas do mês) */
+  const criarVarios = useCallback(
+    async <T extends NomeTabela>(tabela: T, lista: Novo<T>[]): Promise<Tabelas[T][] | null> => {
+      if (!lista.length) return []
+      if (!podeEditar()) return null
+      const { data, error } = await supabase!.from(tabela).insert(lista as never).select()
+      if (error || !data) {
+        toast(AVISO_ERRO)
+        return null
+      }
+      setLinhas((l) => ({ ...l, [tabela]: ordenar(tabela, [...(l[tabela] as Tabelas[T][]), ...(data as Tabelas[T][])]) }))
+      return data as Tabelas[T][]
+    },
+    [podeEditar]
+  )
+
   const atualizar = useCallback(
     async <T extends NomeTabela>(tabela: T, id: string, valores: Partial<Tabelas[T]>) => {
       if (!podeEditar()) return false
@@ -191,15 +207,22 @@ function useDadosInterno() {
       revisoes: linhas.review_items,
       materiais: linhas.materials,
       notasAvaliacao: linhas.grades,
+      despesas: linhas.expenses,
+      contasFixas: linhas.fixed_bills,
+      rendas: linhas.extra_income,
+      metas: linhas.goals,
+      categoriasFin: linhas.finance_categories,
+      perfilFin: linhas.finance_profile[0] ?? null,
       faltando,
       carregando,
       online,
       criar,
+      criarVarios,
       atualizar,
       remover,
       recarregar: buscar,
     }),
-    [linhas, faltando, carregando, online, criar, atualizar, remover, buscar]
+    [linhas, faltando, carregando, online, criar, criarVarios, atualizar, remover, buscar]
   )
 }
 
