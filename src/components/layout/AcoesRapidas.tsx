@@ -1,10 +1,11 @@
 import { createContext, useContext, useState, type ReactNode } from 'react'
-import { Bell, CalendarClock, CalendarPlus, CheckSquare, Flag, StickyNote, type LucideIcon } from 'lucide-react'
+import { Bell, CalendarClock, CalendarPlus, CheckSquare, Flag, HandCoins, Receipt, StickyNote, type LucideIcon } from 'lucide-react'
 import { GavetaRapida } from '@/components/comum/GavetaRapida'
 import { FormCompromisso, FormLembrete, FormNota, FormPrazo, FormTarefa } from '@/components/formularios/Formularios'
 import { FormConferencia, FormItemRotina, FormProjeto, NOME_PLATAFORMA } from '@/components/formularios/Trabalho'
 import { FormAvaliacao, FormMateria, FormMaterial, FormRevisao } from '@/components/formularios/Estudos'
-import type { Avaliacao, ItemRevisao, Materia, Material, ConferenciaPagamento, Evento, ItemRotina, Lembrete, Nota, Plataforma, Prazo, Projeto, Tarefa } from '@/data/tipos'
+import { FormCategoriaFin, FormContaFixa, FormDespesa, FormGuardar, FormMeta, FormRenda, FormSalario } from '@/components/formularios/Financas'
+import type { CategoriaFin, ContaFixa, Despesa, Meta, RendaExtra, Avaliacao, ItemRevisao, Materia, Material, ConferenciaPagamento, Evento, ItemRotina, Lembrete, Nota, Plataforma, Prazo, Projeto, Tarefa } from '@/data/tipos'
 
 /**
  * Ações rápidas (botão +, "Novo" nos cards e edição de itens).
@@ -23,6 +24,13 @@ export type Acao =
   | { tipo: 'avaliacao'; item?: Avaliacao; materiaId: string }
   | { tipo: 'material'; item?: Material; arquivo?: File; materiaId?: string }
   | { tipo: 'conferencia'; item?: ConferenciaPagamento; plataforma: Plataforma; data: string }
+  | { tipo: 'despesa'; item?: Despesa; data?: string }
+  | { tipo: 'contaFixa'; item?: ContaFixa }
+  | { tipo: 'renda'; item?: RendaExtra }
+  | { tipo: 'meta'; item?: Meta }
+  | { tipo: 'guardar'; item: Meta }
+  | { tipo: 'categoriaFin'; item?: CategoriaFin }
+  | { tipo: 'salario'; item?: undefined }
 
 type Tipo = Acao['tipo']
 
@@ -33,6 +41,8 @@ const opcoes: { acao: Acao; titulo: string; icone: LucideIcon }[] = [
   { acao: { tipo: 'compromisso', repete: true }, titulo: 'Compromisso fixo', icone: CalendarClock },
   { acao: { tipo: 'compromisso', repete: false }, titulo: 'Compromisso de um dia', icone: CalendarPlus },
   { acao: { tipo: 'prazo' }, titulo: 'Prova ou entrega', icone: Flag },
+  { acao: { tipo: 'despesa' }, titulo: 'Despesa', icone: Receipt },
+  { acao: { tipo: 'renda' }, titulo: 'Renda extra', icone: HandCoins },
 ]
 
 const titulos: Record<Tipo, [string, string]> = {
@@ -48,6 +58,13 @@ const titulos: Record<Tipo, [string, string]> = {
   revisao: ['Aula pra revisar', 'Editar revisão'],
   avaliacao: ['Nova avaliação', 'Editar nota'],
   material: ['Guardar material', 'Editar material'],
+  despesa: ['Nova despesa', 'Editar despesa'],
+  contaFixa: ['Nova conta fixa', 'Editar conta fixa'],
+  renda: ['Nova renda extra', 'Editar renda extra'],
+  meta: ['Nova meta', 'Editar meta'],
+  guardar: ['Mexer na caixinha', 'Mexer na caixinha'],
+  categoriaFin: ['Nova categoria', 'Editar categoria'],
+  salario: ['Salário', 'Salário'],
 }
 
 const Contexto = createContext<(acao?: Acao | Tipo) => void>(() => {})
@@ -86,7 +103,7 @@ export function AcoesRapidasProvider({ children }: { children: ReactNode }) {
       </div>
     )
   } else {
-    titulo = acao.tipo === 'conferencia' ? `Conferir ${NOME_PLATAFORMA[acao.plataforma]}` : acao.tipo === 'material' && !acao.item && !acao.arquivo ? 'Salvar link' : titulos[acao.tipo][acao.item ? 1 : 0]
+    titulo = acao.tipo === 'guardar' ? acao.item.nome : acao.tipo === 'conferencia' ? `Conferir ${NOME_PLATAFORMA[acao.plataforma]}` : acao.tipo === 'material' && !acao.item && !acao.arquivo ? 'Salvar link' : titulos[acao.tipo][acao.item ? 1 : 0]
     const props = { aoTerminar: fechar, aoVoltar: voltar }
     // a chave recria o formulário a cada abertura, com os valores certos
     const chave = `${acao.tipo}-${acao.item?.id ?? 'novo'}-${String(aberta)}`
@@ -102,6 +119,13 @@ export function AcoesRapidasProvider({ children }: { children: ReactNode }) {
     if (acao.tipo === 'avaliacao') conteudo = <FormAvaliacao key={chave} item={acao.item} materiaId={acao.materiaId} {...props} />
     if (acao.tipo === 'material')
       conteudo = <FormMaterial key={`${chave}-${acao.arquivo?.name ?? ''}-${acao.arquivo?.lastModified ?? ''}`} item={acao.item} arquivo={acao.arquivo} materiaId={acao.materiaId} {...props} />
+    if (acao.tipo === 'despesa') conteudo = <FormDespesa key={chave} item={acao.item} data={acao.data} {...props} />
+    if (acao.tipo === 'contaFixa') conteudo = <FormContaFixa key={chave} item={acao.item} {...props} />
+    if (acao.tipo === 'renda') conteudo = <FormRenda key={chave} item={acao.item} {...props} />
+    if (acao.tipo === 'meta') conteudo = <FormMeta key={chave} item={acao.item} {...props} />
+    if (acao.tipo === 'guardar') conteudo = <FormGuardar key={`${chave}-g`} item={acao.item} aoTerminar={fechar} />
+    if (acao.tipo === 'categoriaFin') conteudo = <FormCategoriaFin key={chave} item={acao.item} {...props} />
+    if (acao.tipo === 'salario') conteudo = <FormSalario key={chave} aoTerminar={fechar} />
     if (acao.tipo === 'conferencia')
       conteudo = <FormConferencia key={`${chave}-${acao.plataforma}-${acao.data}`} item={acao.item} plataforma={acao.plataforma} data={acao.data} {...props} />
   }
