@@ -6,6 +6,8 @@ import { useDados } from '@/data/dados'
 import { hhmm } from '@/data/agenda'
 import type { Area, Evento, Lembrete, Nota, Prazo, Tarefa } from '@/data/tipos'
 import { DIAS_CURTOS, hoje, iso, somarDias } from '@/lib/datas'
+import { AREA_ESTUDOS, lembretesDeRevisao } from '@/data/estudos'
+import { Checkbox } from '@/components/ui/checkbox'
 import { cn } from '@/lib/utils'
 import { Campo, Escolha, Rodape, classeSelect, classeTexto } from './partes'
 
@@ -113,7 +115,7 @@ export function FormLembrete({ item, aoTerminar, aoVoltar, area = 'geral' }: Bas
 }
 
 // ---------- nota ----------
-export function FormNota({ item, aoTerminar, aoVoltar, area = 'geral' }: Base<Nota> & { area?: string }) {
+export function FormNota({ item, aoTerminar, aoVoltar, area = 'geral', subjectId }: Base<Nota> & { area?: string; subjectId?: string }) {
   const { criar, atualizar, remover } = useDados()
   const [salvando, setSalvando] = useState(false)
   const [tipo, setTipo] = useState<'nota' | 'reuniao'>(item?.tipo === 'reuniao' ? 'reuniao' : 'nota')
@@ -126,7 +128,7 @@ export function FormNota({ item, aoTerminar, aoVoltar, area = 'geral' }: Base<No
     setSalvando(true)
     const ok = item
       ? await atualizar('notes', item.id, doTrabalho ? { texto, tipo } : { texto })
-      : !!(await criar('notes', { texto, tipo: doTrabalho ? tipo : 'nota', area }))
+      : !!(await criar('notes', subjectId ? { texto, tipo: 'nota', area: AREA_ESTUDOS, subject_id: subjectId } : { texto, tipo: doTrabalho ? tipo : 'nota', area }))
     setSalvando(false)
     if (ok) {
       toast(item ? 'Nota salva' : 'Nota criada')
@@ -147,7 +149,7 @@ export function FormNota({ item, aoTerminar, aoVoltar, area = 'geral' }: Base<No
           aoMudar={setTipo}
         />
       )}
-      <Campo rotulo={item?.tipo === 'ideia' ? 'Ideia' : 'Nota'}>
+      <Campo rotulo={item?.tipo === 'ideia' ? 'Ideia' : (item?.subject_id ?? subjectId) ? 'Anotação da aula' : 'Nota'}>
         {(id) => <textarea id={id} name="texto" required autoFocus={!item} defaultValue={item?.texto} className={classeTexto} placeholder="Escreva aqui" />}
       </Campo>
       <Rodape
@@ -260,10 +262,12 @@ export function FormCompromisso({ item, aoTerminar, aoVoltar, repete: repeteInic
 }
 
 // ---------- prazo ----------
-export function FormPrazo({ item, aoTerminar, aoVoltar }: Base<Prazo>) {
-  const { criar, atualizar, remover, materias } = useDados()
+export function FormPrazo({ item, aoTerminar, aoVoltar, materiaId }: Base<Prazo> & { materiaId?: string }) {
+  const { criar, atualizar, remover, materias, lembretes } = useDados()
   const [salvando, setSalvando] = useState(false)
   const [tipo, setTipo] = useState<Prazo['tipo']>(item?.tipo ?? 'prova')
+  const temPlano = !!item && lembretes.some((l) => l.exam_id === item.id)
+  const [plano, setPlano] = useState(!item || temPlano)
 
   async function salvar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -277,10 +281,24 @@ export function FormPrazo({ item, aoTerminar, aoVoltar }: Base<Prazo>) {
     }
     if (!valores.titulo || !valores.data) return
     setSalvando(true)
-    const ok = item ? await atualizar('exams', item.id, valores) : !!(await criar('exams', valores))
+    const salvo = item ? ((await atualizar('exams', item.id, valores)) ? { ...item, ...valores } : null) : await criar('exams', valores)
+    let lembretesCriados = 0
+    if (salvo && tipo === 'prova') {
+      // plano de revisão: recria os lembretes quando a data muda; cria quando foi pedido
+      const antigos = lembretes.filter((l) => l.exam_id === salvo.id)
+      const refazer = plano && (!temPlano || item?.data !== valores.data || item?.titulo !== valores.titulo)
+      if (refazer) {
+        for (const l of antigos) await remover('reminders', l.id)
+        for (const l of lembretesDeRevisao(valores.titulo, valores.data)) {
+          if (await criar('reminders', { ...l, area: AREA_ESTUDOS, feito: false, exam_id: salvo.id })) lembretesCriados++
+        }
+      } else if (!plano && temPlano) {
+        for (const l of antigos) await remover('reminders', l.id)
+      }
+    }
     setSalvando(false)
-    if (ok) {
-      toast(item ? 'Prazo salvo' : 'Prazo adicionado')
+    if (salvo) {
+      toast(item ? 'Prazo salvo' : 'Prazo adicionado', lembretesCriados ? { description: `${lembretesCriados} ${lembretesCriados === 1 ? 'lembrete de revisão criado' : 'lembretes de revisão criados'}` } : undefined)
       aoTerminar()
     }
   }
@@ -301,7 +319,7 @@ export function FormPrazo({ item, aoTerminar, aoVoltar }: Base<Prazo>) {
       {materias.length > 0 && (
         <Campo rotulo="Matéria (opcional)">
           {(id) => (
-            <select id={id} name="materia" defaultValue={item?.subject_id ?? ''} className={classeSelect}>
+            <select id={id} name="materia" defaultValue={item?.subject_id ?? materiaId ?? ''} className={classeSelect}>
               <option value="">Nenhuma</option>
               {materias.map((m) => (
                 <option key={m.id} value={m.id}>
@@ -315,10 +333,29 @@ export function FormPrazo({ item, aoTerminar, aoVoltar }: Base<Prazo>) {
       <Campo rotulo={tipo === 'prova' ? 'O que cai (opcional)' : 'Detalhes (opcional)'}>
         {(id) => <textarea id={id} name="conteudo" defaultValue={item?.conteudo} className={classeTexto} placeholder={tipo === 'prova' ? 'Capítulos, textos, autores…' : 'Formato, páginas, combinados…'} />}
       </Campo>
+      {tipo === 'prova' && (
+        <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl bg-lilac px-4 py-3">
+          <Checkbox className="mt-0.5" checked={plano} onCheckedChange={(v) => setPlano(v === true)} />
+          <span className="text-sm leading-snug">
+            Plano de revisão
+            <span className="mt-0.5 block text-xs text-muted-foreground">Lembretes 7, 3 e 1 dia antes da prova</span>
+          </span>
+        </label>
+      )}
       <Rodape
         salvando={salvando}
         aoVoltar={aoVoltar}
-        aoExcluir={item ? async () => confirmarExclusao(item.titulo) && (await remover('exams', item.id)) && (toast('Prazo excluído'), aoTerminar()) : undefined}
+        aoExcluir={
+          item
+            ? async () => {
+                if (!confirmarExclusao(item.titulo) || !(await remover('exams', item.id))) return
+                // o banco apaga os lembretes de revisão junto; aqui tira da tela
+                for (const l of lembretes.filter((x) => x.exam_id === item.id)) await remover('reminders', l.id)
+                toast('Prazo excluído')
+                aoTerminar()
+              }
+            : undefined
+        }
       />
     </form>
   )

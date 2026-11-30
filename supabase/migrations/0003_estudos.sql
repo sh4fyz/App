@@ -4,9 +4,6 @@
 
 set client_min_messages = warning;
 
--- ---------- matérias: ordem na lista ----------
-alter table public.subjects add column if not exists ordem integer not null default 0;
-
 -- ---------- material didático: agora aceita arquivo guardado no app, além de link ----------
 alter table public.materials alter column url drop not null;
 alter table public.materials drop constraint if exists materials_url_check;

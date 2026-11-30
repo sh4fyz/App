@@ -1,9 +1,10 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { useNavigate } from 'react-router'
-import { CheckSquare, Folder, GraduationCap, Lightbulb, Search } from 'lucide-react'
+import { BookOpen, CheckSquare, Folder, GraduationCap, Lightbulb, Search } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAcoesRapidas } from './AcoesRapidas'
 import { useDados } from '@/data/dados'
+import { abrirMaterial } from '@/data/estudos'
 import { cn } from '@/lib/utils'
 
 type Resultado = { id: string; titulo: string; grupo: string; icone: typeof Search; abrir: () => void }
@@ -21,7 +22,7 @@ export function BarraPesquisa({ className }: { className?: string }) {
   const ref = useRef<HTMLInputElement>(null)
   const idLista = useId()
   const navegar = useNavigate()
-  const { tarefas, materias, arquivos, criar } = useDados()
+  const { tarefas, materias, arquivos, materiais, criar } = useDados()
   const abrirAcao = useAcoesRapidas()
 
   // Ctrl K / ⌘K foca a busca
@@ -41,11 +42,12 @@ export function BarraPesquisa({ className }: { className?: string }) {
     if (q.length < 2) return []
     const bate = (s: string) => normalizar(s).includes(q)
     return [
-      ...materias.filter((m) => bate(m.nome)).map((m) => ({ id: m.id, titulo: m.nome, grupo: 'Matéria', icone: GraduationCap, abrir: () => navegar('/estudos') })),
+      ...materias.filter((m) => bate(m.nome)).map((m) => ({ id: m.id, titulo: m.nome, grupo: 'Matéria', icone: GraduationCap, abrir: () => navegar(`/estudos/${m.id}`) })),
       ...tarefas.filter((t) => bate(t.titulo)).map((t) => ({ id: t.id, titulo: t.titulo, grupo: 'Tarefa', icone: CheckSquare, abrir: () => abrirAcao({ tipo: 'tarefa', item: t }) })),
       ...arquivos.filter((a) => bate(a.nome)).map((a) => ({ id: a.id, titulo: a.nome, grupo: 'Arquivo', icone: Folder, abrir: () => window.open(a.url, '_blank', 'noopener') })),
+      ...materiais.filter((m) => bate(m.titulo)).map((m) => ({ id: m.id, titulo: m.titulo, grupo: 'Material', icone: BookOpen, abrir: () => void abrirMaterial(m) })),
     ].slice(0, 7)
-  }, [texto, tarefas, materias, arquivos, navegar, abrirAcao])
+  }, [texto, tarefas, materias, arquivos, materiais, navegar, abrirAcao])
 
   function limpar() {
     setTexto('')
