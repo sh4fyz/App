@@ -7,6 +7,8 @@ import { supabase } from '@/lib/supabase'
 import Inicio from '@/pages/Inicio'
 import Mais from '@/pages/Mais'
 import Financas from '@/pages/financas/Financas'
+import Estagio from '@/pages/estagio/Estagio'
+import Relatorio from '@/pages/estagio/Relatorio'
 import EmBreve from '@/pages/EmBreve'
 import Configuracoes from '@/pages/Configuracoes'
 import Trabalho from '@/pages/trabalho/Trabalho'
@@ -28,7 +30,8 @@ function Rotas() {
           <Route path="estudos" element={<Estudos />} />
           <Route path="estudos/:id" element={<Materia />} />
           <Route path="financeiro" element={<Financas />} />
-          <Route path="estagio" element={<EmBreve id="estagio" etapa={5} />} />
+          <Route path="estagio" element={<Estagio />} />
+          <Route path="estagio/relatorio/:id" element={<Relatorio />} />
           <Route path="arquivos" element={<EmBreve id="arquivos" etapa={5} voltarPara="/mais" />} />
           <Route path="habitos" element={<EmBreve id="habitos" etapa={5} voltarPara="/mais" />} />
           <Route path="ideias" element={<EmBreve id="ideias" etapa={5} voltarPara="/mais" />} />
