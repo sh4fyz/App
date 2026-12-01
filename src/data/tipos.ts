@@ -59,6 +59,28 @@ export type CheckRotina = { id: string; item_id: string; data: string }
 export type Plataforma = 'ifood' | 'amazon' | 'shopee' | 'outra'
 export type ConferenciaPagamento = { id: string; plataforma: Plataforma; data: string; valor: number | null; status: 'pendente' | 'conferido'; obs: string }
 
+// ---------- finanças ----------
+export type CategoriaFin = { id: string; nome: string; orcamento: number | null; criado_em?: string }
+export type PerfilFin = { id: string; salario: number | null; dia_salario: number | null }
+export type Despesa = {
+  id: string
+  descricao: string
+  valor: number
+  categoria_id: string | null
+  /** 'AAAA-MM-DD': define em que mês a despesa conta */
+  vencimento: string | null
+  pago: boolean
+  pago_em: string | null
+  fixed_bill_id: string | null
+  parcela_grupo: string | null
+  parcela_num: number | null
+  parcela_total: number | null
+  criado_em?: string
+}
+export type ContaFixa = { id: string; descricao: string; valor: number; categoria_id: string | null; dia_vencimento: number; ativa: boolean; criado_em?: string }
+export type RendaExtra = { id: string; descricao: string; valor: number; data: string; criado_em?: string }
+export type Meta = { id: string; nome: string; alvo: number; guardado: number; prazo: string | null; criado_em?: string }
+
 /** Tabelas que o app carrega, com o tipo de cada linha */
 export type Tabelas = {
   events: Evento
@@ -75,6 +97,12 @@ export type Tabelas = {
   review_items: ItemRevisao
   materials: Material
   grades: Avaliacao
+  expenses: Despesa
+  fixed_bills: ContaFixa
+  extra_income: RendaExtra
+  goals: Meta
+  finance_categories: CategoriaFin
+  finance_profile: PerfilFin
 }
 export type NomeTabela = keyof Tabelas
 
@@ -82,7 +110,11 @@ export const TABELAS: NomeTabela[] = [
   'events', 'tasks', 'reminders', 'notes', 'exams', 'subjects', 'links',
   'projects', 'routine_items', 'routine_checks', 'payment_checks',
   'review_items', 'materials', 'grades',
+  'expenses', 'fixed_bills', 'extra_income', 'goals', 'finance_categories', 'finance_profile',
 ]
+
+/** Tabelas e colunas que dependem do arquivo 0004_financas.sql */
+export const TABELAS_FINANCAS: NomeTabela[] = ['expenses', 'fixed_bills', 'finance_categories', 'finance_profile']
 
 /** Tabelas criadas pelo arquivo 0002_trabalho.sql */
 export const TABELAS_TRABALHO: NomeTabela[] = ['projects', 'routine_items', 'routine_checks', 'payment_checks']
@@ -93,6 +125,9 @@ export const TABELAS_ESTUDOS: NomeTabela[] = ['materials', 'grades']
 /** Colunas pedidas ao banco quando não é '*' */
 export const COLUNAS: Partial<Record<NomeTabela, string>> = {
   materials: 'id,subject_id,titulo,url,tipo,categoria,caminho,nome_arquivo,tamanho,para_drive,drive_url,criado_em',
+  expenses: 'id,descricao,valor,categoria_id,vencimento,pago,pago_em,fixed_bill_id,parcela_grupo,parcela_num,parcela_total,criado_em',
+  fixed_bills: 'id,descricao,valor,categoria_id,dia_vencimento,ativa,criado_em',
+  goals: 'id,nome,alvo,guardado,prazo,criado_em',
 }
 
 /** Tabelas que crescem todo dia: só os últimos N dias vêm do banco */
@@ -117,4 +152,10 @@ export const ORDEM: Record<NomeTabela, { coluna: string; asc: boolean }> = {
   review_items: { coluna: 'criado_em', asc: true },
   materials: { coluna: 'criado_em', asc: false },
   grades: { coluna: 'criado_em', asc: true },
+  expenses: { coluna: 'vencimento', asc: true },
+  fixed_bills: { coluna: 'dia_vencimento', asc: true },
+  extra_income: { coluna: 'data', asc: false },
+  goals: { coluna: 'criado_em', asc: true },
+  finance_categories: { coluna: 'nome', asc: true },
+  finance_profile: { coluna: 'criado_em', asc: true },
 }
