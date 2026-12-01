@@ -171,10 +171,10 @@ const AREAS: { valor: Area; titulo: string }[] = [
 ]
 const ORDEM_DIAS = [1, 2, 3, 4, 5, 6, 0]
 
-export function FormCompromisso({ item, aoTerminar, aoVoltar, repete: repeteInicial }: Base<Evento> & { repete?: boolean }) {
+export function FormCompromisso({ item, aoTerminar, aoVoltar, repete: repeteInicial, area: areaInicial }: Base<Evento> & { repete?: boolean; area?: Area }) {
   const { criar, atualizar, remover } = useDados()
   const [salvando, setSalvando] = useState(false)
-  const [area, setArea] = useState<Area>(item?.area ?? 'aula')
+  const [area, setArea] = useState<Area>(item?.area ?? areaInicial ?? 'aula')
   const [repete, setRepete] = useState<'sim' | 'nao'>(item ? (item.dias_semana?.length ? 'sim' : 'nao') : repeteInicial === false ? 'nao' : 'sim')
   const [dias, setDias] = useState<number[]>(item?.dias_semana ?? [])
   const [erro, setErro] = useState('')

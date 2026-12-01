@@ -1,11 +1,12 @@
 import { createContext, useContext, useState, type ReactNode } from 'react'
-import { Bell, CalendarClock, CalendarPlus, CheckSquare, Flag, HandCoins, Receipt, StickyNote, type LucideIcon } from 'lucide-react'
+import { Bell, CalendarClock, CalendarPlus, CheckSquare, Flag, HandCoins, NotebookPen, Receipt, StickyNote, type LucideIcon } from 'lucide-react'
 import { GavetaRapida } from '@/components/comum/GavetaRapida'
 import { FormCompromisso, FormLembrete, FormNota, FormPrazo, FormTarefa } from '@/components/formularios/Formularios'
 import { FormConferencia, FormItemRotina, FormProjeto, NOME_PLATAFORMA } from '@/components/formularios/Trabalho'
 import { FormAvaliacao, FormMateria, FormMaterial, FormRevisao } from '@/components/formularios/Estudos'
+import { FormDocumentoEstagio, FormPerfilEstagio, FormRegistroEstagio, FormRelatorio, FormTesteAplicado } from '@/components/formularios/Estagio'
 import { FormCategoriaFin, FormContaFixa, FormDespesa, FormGuardar, FormMeta, FormRenda, FormSalario } from '@/components/formularios/Financas'
-import type { CategoriaFin, ContaFixa, Despesa, Meta, RendaExtra, Avaliacao, ItemRevisao, Materia, Material, ConferenciaPagamento, Evento, ItemRotina, Lembrete, Nota, Plataforma, Prazo, Projeto, Tarefa } from '@/data/tipos'
+import type { DocumentoEstagio, RegistroEstagio, TesteAplicado, Area, CategoriaFin, ContaFixa, Despesa, Meta, RendaExtra, Avaliacao, ItemRevisao, Materia, Material, ConferenciaPagamento, Evento, ItemRotina, Lembrete, Nota, Plataforma, Prazo, Projeto, Tarefa } from '@/data/tipos'
 
 /**
  * Ações rápidas (botão +, "Novo" nos cards e edição de itens).
@@ -15,7 +16,7 @@ export type Acao =
   | { tipo: 'tarefa'; item?: Tarefa; area?: string; projetoId?: string }
   | { tipo: 'lembrete'; item?: Lembrete; area?: string }
   | { tipo: 'nota'; item?: Nota; area?: string; materiaId?: string }
-  | { tipo: 'compromisso'; item?: Evento; repete?: boolean }
+  | { tipo: 'compromisso'; item?: Evento; repete?: boolean; area?: Area }
   | { tipo: 'prazo'; item?: Prazo; materiaId?: string }
   | { tipo: 'projeto'; item?: Projeto }
   | { tipo: 'rotina'; item?: ItemRotina }
@@ -31,6 +32,11 @@ export type Acao =
   | { tipo: 'guardar'; item: Meta }
   | { tipo: 'categoriaFin'; item?: CategoriaFin }
   | { tipo: 'salario'; item?: undefined }
+  | { tipo: 'registroEstagio'; item?: RegistroEstagio; registro?: RegistroEstagio['tipo'] }
+  | { tipo: 'perfilEstagio'; item?: undefined }
+  | { tipo: 'documentoEstagio'; item?: DocumentoEstagio }
+  | { tipo: 'teste'; item?: TesteAplicado }
+  | { tipo: 'relatorio'; item?: undefined }
 
 type Tipo = Acao['tipo']
 
@@ -43,6 +49,7 @@ const opcoes: { acao: Acao; titulo: string; icone: LucideIcon }[] = [
   { acao: { tipo: 'prazo' }, titulo: 'Prova ou entrega', icone: Flag },
   { acao: { tipo: 'despesa' }, titulo: 'Despesa', icone: Receipt },
   { acao: { tipo: 'renda' }, titulo: 'Renda extra', icone: HandCoins },
+  { acao: { tipo: 'registroEstagio' }, titulo: 'Dia de estágio', icone: NotebookPen },
 ]
 
 const titulos: Record<Tipo, [string, string]> = {
@@ -65,6 +72,11 @@ const titulos: Record<Tipo, [string, string]> = {
   guardar: ['Mexer na caixinha', 'Mexer na caixinha'],
   categoriaFin: ['Nova categoria', 'Editar categoria'],
   salario: ['Salário', 'Salário'],
+  registroEstagio: ['Registrar no estágio', 'Editar registro'],
+  perfilEstagio: ['Dados do estágio', 'Dados do estágio'],
+  documentoEstagio: ['Novo documento', 'Editar documento'],
+  teste: ['Teste aplicado', 'Editar teste'],
+  relatorio: ['Novo relatório', 'Novo relatório'],
 }
 
 const Contexto = createContext<(acao?: Acao | Tipo) => void>(() => {})
@@ -110,7 +122,7 @@ export function AcoesRapidasProvider({ children }: { children: ReactNode }) {
     if (acao.tipo === 'tarefa') conteudo = <FormTarefa key={chave} item={acao.item} area={acao.area} projetoId={acao.projetoId} {...props} />
     if (acao.tipo === 'lembrete') conteudo = <FormLembrete key={chave} item={acao.item} area={acao.area} {...props} />
     if (acao.tipo === 'nota') conteudo = <FormNota key={chave} item={acao.item} area={acao.area} subjectId={acao.materiaId} {...props} />
-    if (acao.tipo === 'compromisso') conteudo = <FormCompromisso key={chave} item={acao.item} repete={acao.repete} {...props} />
+    if (acao.tipo === 'compromisso') conteudo = <FormCompromisso key={chave} item={acao.item} repete={acao.repete} area={acao.area} {...props} />
     if (acao.tipo === 'prazo') conteudo = <FormPrazo key={chave} item={acao.item} materiaId={acao.materiaId} {...props} />
     if (acao.tipo === 'projeto') conteudo = <FormProjeto key={chave} item={acao.item} {...props} />
     if (acao.tipo === 'rotina') conteudo = <FormItemRotina key={chave} item={acao.item} {...props} />
@@ -126,6 +138,11 @@ export function AcoesRapidasProvider({ children }: { children: ReactNode }) {
     if (acao.tipo === 'guardar') conteudo = <FormGuardar key={`${chave}-g`} item={acao.item} aoTerminar={fechar} />
     if (acao.tipo === 'categoriaFin') conteudo = <FormCategoriaFin key={chave} item={acao.item} {...props} />
     if (acao.tipo === 'salario') conteudo = <FormSalario key={chave} aoTerminar={fechar} />
+    if (acao.tipo === 'registroEstagio') conteudo = <FormRegistroEstagio key={`${chave}-${acao.registro ?? ''}`} item={acao.item} tipo={acao.registro} {...props} />
+    if (acao.tipo === 'perfilEstagio') conteudo = <FormPerfilEstagio key={chave} aoTerminar={fechar} />
+    if (acao.tipo === 'documentoEstagio') conteudo = <FormDocumentoEstagio key={chave} item={acao.item} {...props} />
+    if (acao.tipo === 'teste') conteudo = <FormTesteAplicado key={chave} item={acao.item} {...props} />
+    if (acao.tipo === 'relatorio') conteudo = <FormRelatorio key={chave} aoTerminar={fechar} />
     if (acao.tipo === 'conferencia')
       conteudo = <FormConferencia key={`${chave}-${acao.plataforma}-${acao.data}`} item={acao.item} plataforma={acao.plataforma} data={acao.data} {...props} />
   }

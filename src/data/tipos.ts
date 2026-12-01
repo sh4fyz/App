@@ -81,6 +81,22 @@ export type ContaFixa = { id: string; descricao: string; valor: number; categori
 export type RendaExtra = { id: string; descricao: string; valor: number; data: string; criado_em?: string }
 export type Meta = { id: string; nome: string; alvo: number; guardado: number; prazo: string | null; criado_em?: string }
 
+// ---------- estágio ----------
+export type RegistroEstagio = {
+  id: string
+  data: string
+  texto: string
+  tipo: 'registro' | 'supervisao'
+  /** 'HH:MM:SS'; os dois juntos contam as horas do dia */
+  entrada: string | null
+  saida: string | null
+  criado_em?: string
+}
+export type PerfilEstagio = { id: string; local: string; supervisora: string; meta_horas: number | null; inicio: string | null; fim: string | null }
+export type DocumentoEstagio = { id: string; titulo: string; feito: boolean; prazo: string | null; criado_em?: string }
+export type TesteAplicado = { id: string; data: string; teste: string; codigo: string; obs: string; subject_id: string | null; criado_em?: string }
+export type RelatorioEstagio = { id: string; titulo: string; inicio: string | null; fim: string | null; texto: string; atualizado_em: string; criado_em?: string }
+
 /** Tabelas que o app carrega, com o tipo de cada linha */
 export type Tabelas = {
   events: Evento
@@ -103,6 +119,11 @@ export type Tabelas = {
   goals: Meta
   finance_categories: CategoriaFin
   finance_profile: PerfilFin
+  internship_logs: RegistroEstagio
+  internship_profile: PerfilEstagio
+  internship_docs: DocumentoEstagio
+  internship_tests: TesteAplicado
+  internship_reports: RelatorioEstagio
 }
 export type NomeTabela = keyof Tabelas
 
@@ -111,7 +132,11 @@ export const TABELAS: NomeTabela[] = [
   'projects', 'routine_items', 'routine_checks', 'payment_checks',
   'review_items', 'materials', 'grades',
   'expenses', 'fixed_bills', 'extra_income', 'goals', 'finance_categories', 'finance_profile',
+  'internship_logs', 'internship_profile', 'internship_docs', 'internship_tests', 'internship_reports',
 ]
+
+/** Tabelas e colunas que dependem do arquivo 0005_estagio.sql */
+export const TABELAS_ESTAGIO: NomeTabela[] = ['internship_logs', 'internship_profile', 'internship_docs', 'internship_tests', 'internship_reports']
 
 /** Tabelas e colunas que dependem do arquivo 0004_financas.sql */
 export const TABELAS_FINANCAS: NomeTabela[] = ['expenses', 'fixed_bills', 'finance_categories', 'finance_profile']
@@ -128,6 +153,7 @@ export const COLUNAS: Partial<Record<NomeTabela, string>> = {
   expenses: 'id,descricao,valor,categoria_id,vencimento,pago,pago_em,fixed_bill_id,parcela_grupo,parcela_num,parcela_total,criado_em',
   fixed_bills: 'id,descricao,valor,categoria_id,dia_vencimento,ativa,criado_em',
   goals: 'id,nome,alvo,guardado,prazo,criado_em',
+  internship_logs: 'id,data,texto,tipo,entrada,saida,criado_em',
 }
 
 /** Tabelas que crescem todo dia: só os últimos N dias vêm do banco */
@@ -158,4 +184,9 @@ export const ORDEM: Record<NomeTabela, { coluna: string; asc: boolean }> = {
   goals: { coluna: 'criado_em', asc: true },
   finance_categories: { coluna: 'nome', asc: true },
   finance_profile: { coluna: 'criado_em', asc: true },
+  internship_logs: { coluna: 'data', asc: false },
+  internship_profile: { coluna: 'criado_em', asc: true },
+  internship_docs: { coluna: 'criado_em', asc: true },
+  internship_tests: { coluna: 'data', asc: false },
+  internship_reports: { coluna: 'criado_em', asc: false },
 }
