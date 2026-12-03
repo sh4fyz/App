@@ -28,7 +28,12 @@ export async function chavePluggy() {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ clientId, clientSecret }),
   })
-  if (!r.ok) throw new Error('chaves-invalidas')
+  if (!r.ok) {
+    // motivo da Pluggy, sem nenhuma chave
+    const det = await r.text().catch(() => '')
+    console.error('pluggy auth', r.status, det.slice(0, 300), 'id:', clientId.length, 'secret:', clientSecret.length)
+    throw new Erro(`A Pluggy recusou as chaves (${r.status}): ${det.slice(0, 160) || 'sem detalhe'}`)
+  }
   return (await r.json()).apiKey as string
 }
 
