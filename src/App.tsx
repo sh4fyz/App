@@ -3,6 +3,7 @@ import { Layout } from '@/components/layout/Layout'
 import { Toaster } from '@/components/ui/sonner'
 import { AuthProvider, useAuth } from '@/auth/AuthProvider'
 import { DadosProvider } from '@/data/dados'
+import { SincronizarSozinho } from '@/data/banco'
 import { supabase } from '@/lib/supabase'
 import Inicio from '@/pages/Inicio'
 import Mais from '@/pages/Mais'
@@ -52,6 +53,7 @@ function Portao() {
   if (!sessao) return <Entrar />
   return (
     <DadosProvider>
+      <SincronizarSozinho />
       <Rotas />
     </DadosProvider>
   )
