@@ -20,8 +20,8 @@ export class Erro extends Error {
 
 // ---------- Pluggy ----------
 export async function chavePluggy() {
-  const clientId = Deno.env.get('PLUGGY_CLIENT_ID')
-  const clientSecret = Deno.env.get('PLUGGY_CLIENT_SECRET')
+  const clientId = Deno.env.get('PLUGGY_CLIENT_ID')?.trim()
+  const clientSecret = Deno.env.get('PLUGGY_CLIENT_SECRET')?.trim()
   if (!clientId || !clientSecret) throw new Error('sem-chaves')
   const r = await fetch(`${API}/auth`, {
     method: 'POST',
