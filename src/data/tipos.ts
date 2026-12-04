@@ -75,10 +75,23 @@ export type Despesa = {
   parcela_grupo: string | null
   parcela_num: number | null
   parcela_total: number | null
+  /** 'banco' = veio da sincronização com o banco */
+  origem: 'manual' | 'banco'
   criado_em?: string
 }
 export type ContaFixa = { id: string; descricao: string; valor: number; categoria_id: string | null; dia_vencimento: number; ativa: boolean; criado_em?: string }
-export type RendaExtra = { id: string; descricao: string; valor: number; data: string; criado_em?: string }
+export type RendaExtra = { id: string; descricao: string; valor: number; data: string; origem?: 'manual' | 'banco'; criado_em?: string }
+export type ConexaoBanco = {
+  id: string
+  item_id: string
+  banco: string
+  logo: string | null
+  status: string
+  erro: string | null
+  ultima_sync: string | null
+  importar_entradas: boolean
+  criado_em?: string
+}
 export type Meta = { id: string; nome: string; alvo: number; guardado: number; prazo: string | null; criado_em?: string }
 
 // ---------- estágio ----------
@@ -119,6 +132,7 @@ export type Tabelas = {
   goals: Meta
   finance_categories: CategoriaFin
   finance_profile: PerfilFin
+  bank_connections: ConexaoBanco
   internship_logs: RegistroEstagio
   internship_profile: PerfilEstagio
   internship_docs: DocumentoEstagio
@@ -131,9 +145,12 @@ export const TABELAS: NomeTabela[] = [
   'events', 'tasks', 'reminders', 'notes', 'exams', 'subjects', 'links',
   'projects', 'routine_items', 'routine_checks', 'payment_checks',
   'review_items', 'materials', 'grades',
-  'expenses', 'fixed_bills', 'extra_income', 'goals', 'finance_categories', 'finance_profile',
+  'expenses', 'fixed_bills', 'extra_income', 'goals', 'finance_categories', 'finance_profile', 'bank_connections',
   'internship_logs', 'internship_profile', 'internship_docs', 'internship_tests', 'internship_reports',
 ]
+
+/** Tabelas e colunas que dependem do arquivo 0006_banco.sql */
+export const TABELAS_BANCO: NomeTabela[] = ['bank_connections']
 
 /** Tabelas e colunas que dependem do arquivo 0005_estagio.sql */
 export const TABELAS_ESTAGIO: NomeTabela[] = ['internship_logs', 'internship_profile', 'internship_docs', 'internship_tests', 'internship_reports']
@@ -150,7 +167,7 @@ export const TABELAS_ESTUDOS: NomeTabela[] = ['materials', 'grades']
 /** Colunas pedidas ao banco quando não é '*' */
 export const COLUNAS: Partial<Record<NomeTabela, string>> = {
   materials: 'id,subject_id,titulo,url,tipo,categoria,caminho,nome_arquivo,tamanho,para_drive,drive_url,criado_em',
-  expenses: 'id,descricao,valor,categoria_id,vencimento,pago,pago_em,fixed_bill_id,parcela_grupo,parcela_num,parcela_total,criado_em',
+  expenses: 'id,descricao,valor,categoria_id,vencimento,pago,pago_em,fixed_bill_id,parcela_grupo,parcela_num,parcela_total,origem,criado_em',
   fixed_bills: 'id,descricao,valor,categoria_id,dia_vencimento,ativa,criado_em',
   goals: 'id,nome,alvo,guardado,prazo,criado_em',
   internship_logs: 'id,data,texto,tipo,entrada,saida,criado_em',
@@ -184,6 +201,7 @@ export const ORDEM: Record<NomeTabela, { coluna: string; asc: boolean }> = {
   goals: { coluna: 'criado_em', asc: true },
   finance_categories: { coluna: 'nome', asc: true },
   finance_profile: { coluna: 'criado_em', asc: true },
+  bank_connections: { coluna: 'criado_em', asc: true },
   internship_logs: { coluna: 'data', asc: false },
   internship_profile: { coluna: 'criado_em', asc: true },
   internship_docs: { coluna: 'criado_em', asc: true },

@@ -32,6 +32,18 @@ Os nomes dos menus do Supabase mudam de vez em quando; se algum estiver diferent
 
 A chave anon é pública por natureza (vai junto com o site). Quem protege os dados é o Row Level Security, ligado em todas as tabelas pelo arquivo SQL. Nunca coloque a chave `service_role` no app nem no repositório.
 
+## Conectar o banco (Open Finance pela Pluggy)
+
+O app lê os gastos pela [Pluggy](https://pluggy.ai), que é autorizada no Open Finance. As chaves ficam só no Supabase, nunca no app nem aqui.
+
+1. Crie conta em **meu.pluggy.ai** e conecte seus bancos lá (a autorização é feita no app do banco).
+2. Crie conta em **dashboard.pluggy.ai**, adicione o conector **MeuPluggy** e crie uma **Development Application**. Ela gera um `client_id` e um `client_secret`.
+3. No painel da Pluggy, libere o endereço do app (`app-ejll.vercel.app`) para o widget de conexão.
+4. No Supabase: **Edge Functions → Secrets** e crie `PLUGGY_CLIENT_ID` e `PLUGGY_CLIENT_SECRET` com os valores do passo 2.
+5. No app: **Finanças → Banco → Conectar banco**, escolha MeuPluggy e autorize. Se a janela não abrir, use **Tenho o código** com o Item ID que aparece no painel da Pluggy.
+
+A função fica em `supabase/functions/banco`. Ela sincroniza quando você abre o app (se passaram 6 h) ou no botão **Sincronizar**. Pagamento de fatura, transferência entre contas suas e investimento são ignorados; débito que bate com uma conta fixa marca ela como paga.
+
 ## Colocar no ar (Vercel)
 
 1. Entre em https://vercel.com e faça login com a conta do GitHub.

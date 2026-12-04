@@ -213,6 +213,7 @@ function useDadosInterno() {
       metas: linhas.goals,
       categoriasFin: linhas.finance_categories,
       perfilFin: linhas.finance_profile[0] ?? null,
+      conexoesBanco: linhas.bank_connections,
       registrosEstagio: linhas.internship_logs,
       perfilEstagio: linhas.internship_profile[0] ?? null,
       documentosEstagio: linhas.internship_docs,

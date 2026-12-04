@@ -24,6 +24,7 @@ import {
 import { TABELAS_FINANCAS, type Despesa } from '@/data/tipos'
 import { MESES, deIso, diasAte, hoje, iso } from '@/lib/datas'
 import { cn } from '@/lib/utils'
+import { CardBanco } from './CardBanco'
 
 const ABAS = [
   { id: 'despesas', titulo: 'Despesas' },
@@ -189,6 +190,7 @@ function LinhaDespesa({ x }: { x: Despesa }) {
           <span className={cn('mt-0.5 block text-xs text-muted-foreground', atrasada && 'font-medium text-destructive')}>
             {rotuloVencimento(x)}
             {cat ? ` · ${cat.nome}` : ''}
+            {x.origem === 'banco' && ' · do banco'}
           </span>
         </span>
         <span className="shrink-0 text-sm font-medium tabular-nums">{r$(x.valor)}</span>
@@ -215,7 +217,8 @@ function AbaDespesas({ mes }: { mes: string }) {
 
   return (
     <div className="flex flex-col gap-4 md:grid md:grid-cols-3 md:items-start md:gap-5">
-      <Card className="md:col-span-2">
+      <div className="contents md:col-span-2 md:flex md:flex-col md:gap-5">
+      <Card>
         <CardHeader>
           <CardTitle>Em aberto</CardTitle>
           <Button variant="outline" size="sm" onClick={() => abrir({ tipo: 'despesa', data: dataPadrao })}>
@@ -256,8 +259,12 @@ function AbaDespesas({ mes }: { mes: string }) {
         </CardContent>
       </Card>
 
-      <CardGastos mes={mes} className="md:row-span-2" />
-      <CardContasFixas mes={mes} className="md:col-span-2" />
+      <CardContasFixas mes={mes} className="order-last md:order-none" />
+      </div>
+      <div className="contents md:flex md:flex-col md:gap-5">
+        <CardBanco />
+        <CardGastos mes={mes} />
+      </div>
     </div>
   )
 }
