@@ -25,6 +25,7 @@ import { TABELAS_FINANCAS, type Despesa } from '@/data/tipos'
 import { MESES, deIso, diasAte, hoje, iso } from '@/lib/datas'
 import { cn } from '@/lib/utils'
 import { CardBanco } from './CardBanco'
+import { COR_SEM_CATEGORIA, CORES_CATEGORIAS, GraficoPizza } from '@/components/comum/GraficoPizza'
 
 const ABAS = [
   { id: 'despesas', titulo: 'Despesas' },
@@ -338,7 +339,7 @@ function CardContasFixas({ mes, className }: { mes: string; className?: string }
   )
 }
 
-/** Barras horizontais: uma série (gasto por categoria), cor única, nome e valor escritos */
+/** Pizza (rosca) dos gastos por categoria; cada categoria tem sempre a mesma cor */
 function CardGastos({ mes, className }: { mes: string; className?: string }) {
   const { despesas, categoriasFin } = useDados()
   const r$ = useFormatarValor()
@@ -346,8 +347,11 @@ function CardGastos({ mes, className }: { mes: string; className?: string }) {
     despesas.filter((x) => noMes(x.vencimento, mes)),
     categoriasFin
   )
-  const maior = Math.max(...lista.map((l) => l.total), 1)
   const total = lista.reduce((s, l) => s + l.total, 0)
+  const fatias = lista.map((l) => {
+    const i = categoriasFin.findIndex((c) => c.id === l.id)
+    return { id: l.id ?? 'sem', nome: l.nome, valor: l.total, cor: i >= 0 && i < CORES_CATEGORIAS.length ? CORES_CATEGORIAS[i] : COR_SEM_CATEGORIA }
+  })
 
   return (
     <Card className={className}>
@@ -359,19 +363,7 @@ function CardGastos({ mes, className }: { mes: string; className?: string }) {
       </CardHeader>
       <CardContent>
         {lista.length ? (
-          <ul className="flex flex-col gap-3" aria-label="Gastos por categoria">
-            {lista.map((l) => (
-              <li key={l.id ?? 'sem'} title={`${l.nome}: ${r$(l.total)} (${Math.round((l.total / total) * 100)}%)`}>
-                <div className="flex items-baseline justify-between gap-3 text-[13px]">
-                  <span className="min-w-0 truncate">{l.nome}</span>
-                  <span className="shrink-0 tabular-nums text-muted-foreground">{r$(l.total)}</span>
-                </div>
-                <div className="mt-1.5 h-2 w-full" aria-hidden>
-                  <div className="h-full rounded-r-[4px] bg-primary" style={{ width: `${Math.max((l.total / maior) * 100, 2)}%` }} />
-                </div>
-              </li>
-            ))}
-          </ul>
+          <GraficoPizza fatias={fatias} formatar={r$} rotulo="Gastos por categoria" />
         ) : (
           <p className="text-sm text-muted-foreground">Os gastos do mês aparecem aqui, separados por categoria.</p>
         )}
