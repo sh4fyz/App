@@ -92,6 +92,8 @@ export type ConexaoBanco = {
   importar_entradas: boolean
   criado_em?: string
 }
+/** Uma casinha marcada no desafio de economia do ano */
+export type CheckDesafio = { id: string; ano: number; valor: number; data: string; criado_em?: string }
 export type Meta = { id: string; nome: string; alvo: number; guardado: number; prazo: string | null; criado_em?: string }
 
 // ---------- estágio ----------
@@ -130,6 +132,7 @@ export type Tabelas = {
   fixed_bills: ContaFixa
   extra_income: RendaExtra
   goals: Meta
+  savings_challenge: CheckDesafio
   finance_categories: CategoriaFin
   finance_profile: PerfilFin
   bank_connections: ConexaoBanco
@@ -145,9 +148,12 @@ export const TABELAS: NomeTabela[] = [
   'events', 'tasks', 'reminders', 'notes', 'exams', 'subjects', 'links',
   'projects', 'routine_items', 'routine_checks', 'payment_checks',
   'review_items', 'materials', 'grades',
-  'expenses', 'fixed_bills', 'extra_income', 'goals', 'finance_categories', 'finance_profile', 'bank_connections',
+  'expenses', 'fixed_bills', 'extra_income', 'goals', 'savings_challenge', 'finance_categories', 'finance_profile', 'bank_connections',
   'internship_logs', 'internship_profile', 'internship_docs', 'internship_tests', 'internship_reports',
 ]
+
+/** Tabela criada pelo arquivo 0007_desafio.sql */
+export const TABELAS_DESAFIO: NomeTabela[] = ['savings_challenge']
 
 /** Tabelas e colunas que dependem do arquivo 0006_banco.sql */
 export const TABELAS_BANCO: NomeTabela[] = ['bank_connections']
@@ -199,6 +205,7 @@ export const ORDEM: Record<NomeTabela, { coluna: string; asc: boolean }> = {
   fixed_bills: { coluna: 'dia_vencimento', asc: true },
   extra_income: { coluna: 'data', asc: false },
   goals: { coluna: 'criado_em', asc: true },
+  savings_challenge: { coluna: 'data', asc: false },
   finance_categories: { coluna: 'nome', asc: true },
   finance_profile: { coluna: 'criado_em', asc: true },
   bank_connections: { coluna: 'criado_em', asc: true },

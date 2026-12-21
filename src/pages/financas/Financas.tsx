@@ -25,6 +25,7 @@ import { TABELAS_FINANCAS, type Despesa } from '@/data/tipos'
 import { MESES, deIso, diasAte, hoje, iso } from '@/lib/datas'
 import { cn } from '@/lib/utils'
 import { CardBanco } from './CardBanco'
+import { Desafio } from './Desafio'
 import { COR_SEM_CATEGORIA, CORES_CATEGORIAS, GraficoPizza } from '@/components/comum/GraficoPizza'
 
 const ABAS = [
@@ -537,8 +538,11 @@ function AbaMetas() {
   const r$ = useFormatarValor()
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex justify-end">
+    <div className="flex flex-col gap-8">
+      <Desafio />
+      <section aria-labelledby="titulo-caixinhas" className="flex flex-col gap-4">
+      <div className="flex items-center justify-between gap-2">
+        <h2 id="titulo-caixinhas" className="text-lg font-semibold">Outras caixinhas</h2>
         <Button variant="outline" size="sm" onClick={() => abrir('meta')}>
           <Plus strokeWidth={1.75} aria-hidden />
           Meta
@@ -589,6 +593,7 @@ function AbaMetas() {
           <p className="text-sm text-muted-foreground">Crie uma caixinha para juntar dinheiro: viagem, reserva de emergência, notebook novo…</p>
         </Card>
       )}
+      </section>
     </div>
   )
 }
