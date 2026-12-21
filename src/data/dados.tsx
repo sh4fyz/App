@@ -211,6 +211,7 @@ function useDadosInterno() {
       contasFixas: linhas.fixed_bills,
       rendas: linhas.extra_income,
       metas: linhas.goals,
+      desafio: linhas.savings_challenge,
       categoriasFin: linhas.finance_categories,
       perfilFin: linhas.finance_profile[0] ?? null,
       conexoesBanco: linhas.bank_connections,
